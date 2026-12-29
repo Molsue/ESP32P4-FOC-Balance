@@ -11,7 +11,7 @@
 #include "p4_panel.h"
 #include "control.h"
 
-enum { EN1=28, EN2=33, BUTTON=4, PERIOD_MS=5, STAND_US=3000000, ALIGN_US=4000000 };
+enum { EN1=28, EN2=33, BUTTON=4, PERIOD_MS=5, ALIGN_US=4000000 };
 static const float tau = 6.28318530718f;
 static int64_t last_ping;
 static float peak[2];
@@ -21,12 +21,13 @@ static TickType_t tick;
 static int64_t last;
 
 typedef struct {
-    int us;
+    int64_t us;
     uint16_t raw[2];
     float a[3], g[3], angle, rate, q[2], amps[2];
 } record_t;
-static record_t trace[1700];
-static int count;
+enum { TRACE_SIZE=1700 };
+static record_t trace[TRACE_SIZE];
+static int count, oldest;
 
 static bool gates(int level)
 {
@@ -82,10 +83,13 @@ static const char *sample(int enabled, float *dt)
     return NULL;
 }
 
-static void record(int us, const balance_t *b, float phase)
+static void record(int64_t us, const balance_t *b, float phase)
 {
-    if (count >= (int)(sizeof(trace)/sizeof(trace[0]))) return;
-    record_t *r=&trace[count++];
+    // STAND keeps the most recent window. Preserve the start of calibration logs.
+    if (count==TRACE_SIZE && !b) return;
+    record_t *r=&trace[(oldest+count)%TRACE_SIZE];
+    if (count<TRACE_SIZE) ++count;
+    else oldest=(oldest+1)%TRACE_SIZE;
     r->us=us;
     r->angle=b ? b->pitch : phase;
     r->rate=b ? b->rate : 0;
@@ -177,8 +181,7 @@ static const char *wait_upright(mounting_t *m, float a[3])
     return "upright";
 }
 
-// One short FIFO write twice per second. Never wait for a serial reader
-// or accumulate a trace in RAM while balancing indefinitely.
+// One short FIFO write twice per second. Never wait for a serial reader.
 static bool report_live(const balance_t *b, int64_t us)
 {
     char line[120];
@@ -214,13 +217,13 @@ static const char *powered(const mounting_t *m, const float up[3], bool hold)
         err=sample(1,&dt);
         if (err) return err;
         int64_t us=last-start;
-        if (!hold && us >= (m ? STAND_US : ALIGN_US)) return "timer";
+        if (!m && us >= ALIGN_US) return "timer";
         float phase=0, d=0;
         if (m) {
             err=balance_step(&b,dt,frame.imu.accel_m_s2,frame.imu.gyro_rad_s,
                              frame.wheel[0].speed_rad_s,frame.wheel[1].speed_rad_s);
             if (err) {
-                if (!hold) record((int)us,&b,0);
+                if (!hold) record(us,&b,0);
                 return err;
             }
         } else {
@@ -236,8 +239,8 @@ static const char *powered(const mounting_t *m, const float up[3], bool hold)
             float angle=m ? electrical(i,frame.wheel[i].angle_rad,m->zero[i]) : phase;
             if (p4_wheel_set_dq(i,angle,d,m ? b.q[i] : 0)!=ESP_OK) return "pwm";
         }
-        if (!hold) record((int)us,m ? &b : NULL,phase);
-        else if (us>=next_report) {
+        if (!hold) record(us,m ? &b : NULL,phase);
+        if (m && us>=next_report) {
             if (!report_live(&b,us)) return "telemetry";
             next_report+=500000;
         }
@@ -318,9 +321,9 @@ void app_main(void)
             light((p4_rgb_t){12,0,0});
             for (int i=0;i<count;++i) {
                 if (!(i%8)) vTaskDelay(1);  // Let IDLE0 run during the post-stop UART dump.
-                const record_t *r=&trace[i];
-                printf("D,%d,%u,%u,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.1f,%.1f\n",
-                    r->us,r->raw[0],r->raw[1],r->a[0],r->a[1],r->a[2],r->g[0],r->g[1],r->g[2],
+                const record_t *r=&trace[(oldest+i)%TRACE_SIZE];
+                printf("D,%lld,%u,%u,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.1f,%.1f\n",
+                    (long long)r->us,r->raw[0],r->raw[1],r->a[0],r->a[1],r->a[2],r->g[0],r->g[1],r->g[2],
                     r->angle,r->rate,r->q[0],r->q[1],r->amps[0],r->amps[1]);
             }
             puts("DONE");

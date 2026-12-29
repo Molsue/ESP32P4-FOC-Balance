@@ -25,14 +25,14 @@ python tools/balance.py @board --mode check
 | `check` | 静置，检查 IMU、编码器、相电流和采样间隔。电机禁能。 |
 | `align` | 固定车身并架空两轮。约 4 秒内往返扫描一个电周期，分别估计电角偏置。 |
 | `axis` | 两轮着地、挡住轮胎，先扶直静置。蓝灯后向方便的一侧缓慢倾斜并停一下，角度由加速度计测算。电机禁能。 |
-| `stand` | 撤掉轮挡，车轮可滚动，保留防摔支撑，轻扶直立。绿灯后松手，最多运行 3 秒。 |
-| `hold` | 与 `stand` 相同的接管条件和控制器，持续运行，直至手动停止、失联或保护触发。 |
+| `stand` | 撤掉轮挡，车轮可滚动，保留防摔支撑，轻扶直立。绿灯后松手，持续运行至手动停止、失联或保护触发。禁能后导出最近 1700 帧。 |
+| `hold` | 与 `stand` 使用相同的接管条件、控制器与停机保护，仅输出实时摘要和停机汇总。 |
 
-分别用 `--mode align` 和 `--mode axis` 生成标定日志。若轮子、编码器、接线或 IMU 的安装改变，应重新标定。以下为本次实测日志的使用方式，每次只选择一种模式。
+分别用 `--mode align` 和 `--mode axis` 生成标定日志。若轮子、编码器、接线或 IMU 的安装改变，应重新标定。请用通过校验的本车标定日志替换示例路径。持续试立需同时更新 RAM 镜像和主机脚本，每次只选择一种模式。
 
 ```powershell
 $cal = @('--alignment', "$dir/align-20261223-193901.log", '--mounting', "$dir/axis-20261223-194155.log")
-python tools/balance.py @board @cal --mode hold
+python tools/balance.py @board @cal --mode stand
 ```
 
 ## 控制和记录
@@ -41,4 +41,6 @@ python tools/balance.py @board @cal --mode hold
 
 控制器用陀螺仪积分和重力方向互补滤波，按倾角、角速度和轮速计算 q 轴电压调制比。幅值上限 0.075，相电流用于保护。倾角约 10°、持续饱和约 95 ms、相电流采样达到 600 mA、单轮相对起点超过 3.5 rad、两轮位移差超过 0.7 rad、传感器故障或主机心跳间隔超过 200 ms 时停机，另有速度和采样超时检查。
 
-持续模式每 0.5 秒输出 `LIVE`。倾角单位为毫度，轮位移单位为毫弧度，峰值电流单位为毫安。3 秒试立和标定模式在禁能后输出逐帧数据。主机验证可运行 `python tests/p4_devices/test_devices.py`、`python tests/balance/test_control.py` 和 `python tests/balance/test_calibration.py`。
+`stand` 和 `hold` 均无固定运行时长，每 0.5 秒输出 `LIVE`。倾角单位为毫度，轮位移单位为毫弧度，峰值电流单位为毫安。`stand` 循环记录最近 1700 帧，标称约 8.5 秒，满后覆盖最早一帧。按键、Ctrl+C 或 .stop 停止后请等到 `DONE`，主机显示的峰值倾角仅覆盖保留的窗口。校准扫场 `align` 仍为 4 秒。
+
+主机脚本收到 `LIVE` 后持续刷新通信超时，失去遥测时请求停机。直立等待超时和板端 200 ms 心跳保护保留。主机验证可运行 `python tests/balance/test_session.py`、 `python tests/p4_devices/test_devices.py`、`python tests/balance/test_control.py` 和 `python tests/balance/test_calibration.py`。

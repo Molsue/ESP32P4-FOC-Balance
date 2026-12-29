@@ -1,5 +1,6 @@
 """Run one P4 bench session from RAM with ESP-IDF's esptool 4.x."""
 import argparse
+import signal
 from pathlib import Path
 import time
 from types import SimpleNamespace
@@ -39,18 +40,27 @@ def capture(args, command):
     path = args.image.parent.parent / time.strftime(args.mode+"-%Y%m%d-%H%M%S.log")
     print(path, flush=True)
     stop = path.with_suffix(".stop")
-    if args.mode == "hold":
+    continuous = args.mode in ("stand", "hold")
+    if continuous:
         print("Create this file to stop:", stop, flush=True)
     with path.open("xb") as log, boot(args.port, args.image, args.mac) as uart:
         sent = off = stopping = False
         deadline = time.monotonic()+8
         due = 0
         buf = bytearray()
+        interrupted = False
+
+        def request_stop(signum, frame):
+            nonlocal interrupted
+            interrupted = True
+
+        if continuous:
+            previous = signal.signal(signal.SIGINT, request_stop)
         try:
             while time.monotonic() < deadline:
                 now = time.monotonic()
                 if not off and not stopping and now >= due:
-                    if args.mode == "hold" and stop.exists():
+                    if continuous and (interrupted or stop.exists()):
                         if not sent:
                             raise SystemExit("Cancelled before start")
                         stopping = True
@@ -71,24 +81,26 @@ def capture(args, command):
                     print(line,flush=True)
                     log.flush()
                     if line == "BALANCE READY EN=0,0" and not sent:
-                        if stop.exists():
+                        if interrupted or stop.exists():
                             raise SystemExit("Cancelled before start")
                         uart.write((command+"\n").encode("ascii"))
                         sent = True
                         deadline = now+(156 if args.mode=="axis" else 14)
-                    elif args.mode=="hold" and sent and not off and not stopping and line.startswith("LIVE "):
+                    elif continuous and sent and not off and not stopping and line.startswith("LIVE "):
                         if not line.endswith(" EN=1,1"):
                             raise RuntimeError("gate readback failed")
                         deadline = now+2
                     elif line.startswith("OFF ") and " EN=0,0 " in line:
                         off = True
-                        deadline = now+24
+                        deadline = now+40  # Drain up to 1700 frames after EN goes low.
                     elif line == "DONE" and off:
                         return path
                     elif "INIT failed" in line or "panic" in line:
                         raise RuntimeError(line)
             raise TimeoutError("session incomplete")
         finally:
+            if continuous:
+                signal.signal(signal.SIGINT, previous)
             if sent and not off:
                 uart.write(b"!")
 
@@ -228,18 +240,25 @@ def main():
             ap.error("balance needs --alignment and --mounting logs")
         command = stand_command(args.alignment,args.mounting,hold=args.mode=="hold")
     log = capture(args,command)
-    if args.mode=="hold":
-        return  # capture requires OFF and both EN low before returning
-    expected = {"check":"checked", "align":"timer", "axis":"passive", "stand":"timer"}
+    if args.mode in ("stand","hold"):
+        # capture has confirmed OFF with both EN low and received DONE.
+        if args.mode=="stand":
+            off = re.search(r"^OFF (\w+) EN=0,0 samples=(\d+)",log.read_text(errors="replace"),re.M)
+            if not off:
+                raise SystemExit("Missing stop summary")
+            if int(off[2]):
+                data = rows(log,off[1])
+                print("Peak tilt in retained window (deg)",degrees(max(abs(r[9]) for r in data)))
+            if off[1] != "abort":
+                raise SystemExit(f"Stand ended: {off[1]}. See OFF and trace.")
+        return
+    expected = {"check":"checked", "align":"timer", "axis":"passive"}
     if f"OFF {expected[args.mode]} EN=0,0 " not in log.read_text(errors="replace"):
         raise SystemExit("Attempt stopped early. See OFF reason above.")
     if args.mode=="align":
         align(log)
     elif args.mode=="axis":
         mounting(log)
-    elif args.mode=="stand":
-        data = rows(log,"timer")
-        print("Peak tilt (deg)",degrees(max(abs(r[9]) for r in data)))
 
 
 if __name__=="__main__":
