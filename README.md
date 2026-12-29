@@ -2,7 +2,7 @@
 
 ## 双轮平衡控制公开版
 
-**[项目进展与下一步任务](PROGRESS.md)** · [离线启动与控制流程](firmware/balance-offline/README.md) · [平衡算法](firmware/balance/main/control.c) · [台架标定](firmware/balance/README.md) · [实验记录](bench-results/) · [单电机低速优化](下一任务.md)
+**[项目进展与下一步任务](PROGRESS.md)** · [离线启动与控制流程](firmware/balance-offline/README.md) · [平衡算法](firmware/balance/main/control.c) · [台架标定](firmware/balance/README.md) · [双轮实车记录](bench-results/balance/stand-20261229-COM3/README.md) · [台架数据](bench-results/) · [单电机低速优化](下一任务.md)
 
 本仓库保留实验测量值和原项目许可。已移除设备标识、本机个人路径与模型作者账号。日志中的全零 MAC 为占位值。构建缓存、固件镜像和芯片备份只在本地保存。历史校验值对应原始文件。
 
