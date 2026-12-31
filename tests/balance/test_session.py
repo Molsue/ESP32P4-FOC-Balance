@@ -16,7 +16,7 @@ import balance
 
 
 def compile_session(tmp):
-    for header in ("driver/gpio.h", "driver/uart.h", "esp_timer.h",
+    for header in ("driver/gpio.h", "driver/uart.h", "esp_timer.h", "esp_mac.h",
                    "freertos/FreeRTOS.h", "freertos/task.h"):
         path = tmp / header
         path.parent.mkdir(exist_ok=True)
@@ -30,6 +30,38 @@ def compile_session(tmp):
                     "test_session.c", "../../firmware/balance/main/control.c",
                     "-lm", "-o", str(exe)], cwd=HERE, check=True)
     return exe
+
+
+def check_offline(tmp):
+    # Use the real entry point with a synthetic vehicle, never the local identity.
+    (tmp / "offline.c").write_bytes(
+        (HERE / "../../firmware/balance-offline/main/main.c").read_bytes())
+    (tmp / "calibration.h").write_text(
+        "#define VEHICLE_MAC {0}\n#define VEHICLE_IMU 0x70\n#define VEHICLE_BIAS {0}\n"
+        "#define VEHICLE_MOUNT {.axis={0,1,0}, .up={1,0,0}}\n")
+    exe = tmp / ("offline.exe" if os.name == "nt" else "offline")
+    subprocess.run([os.environ.get("CC", "gcc"), "-std=c11", "-Wall", "-Wextra", "-Werror",
+                    "-I", str(tmp), "-I../../firmware/components/p4_devices/include",
+                    "-I../../firmware/balance/main", "test_offline.c",
+                    "../../firmware/balance/main/control.c", "-lm", "-o", str(exe)],
+                   cwd=HERE, check=True)
+    for mode in ("upright", "abort", "long", "gate", "current", "wide", "negative",
+                 "start_pose", "rolling", "moving"):
+        data = subprocess.check_output([str(exe), mode], timeout=5)
+        assert b"V4 ASSIST6 fixed_zero" in data
+        if mode in ("gate", "current"):
+            assert b"RETRY " not in data and f"OFF {mode} EN=0,0".encode() in data
+        elif mode in ("wide", "negative"):
+            assert b"RETRY " not in data and b"OFF abort EN=0,0" in data
+            pitch = -5.901 if mode == "negative" else 5.901
+            assert f"pitch_deg={pitch:.3f}".encode() in data
+        else:
+            assert data.count(b"RETRY ") == int(mode != "long")
+            if mode != "long":
+                reason = "upright" if mode in ("rolling","moving") else mode
+                assert f"RETRY {reason} EN=0,0".encode() in data
+            assert b"pitch_deg=0.573" in data and b"OFF abort EN=0,0" in data
+        print("offline", mode, "passed")
 
 
 class Replay:
@@ -89,12 +121,27 @@ def main():
     with tempfile.TemporaryDirectory() as work:
         tmp = Path(work)
         exe = compile_session(tmp)
+        check_offline(tmp)
         for action in ("signal", "file", "timeout"):
             check_monitor_stop(tmp, action)
         for mode, reason in (("stand","abort"), ("hold","abort"), ("align","timer"),
-                             ("loss","abort"), ("current","current")):
+                             ("offset","abort"), ("outside","upright"),
+                             ("loss","abort"), ("current","current"), ("stall","stall")):
             data = subprocess.check_output([str(exe), mode], timeout=10)
             assert f"OFF {reason} EN=0,0 ".encode() in data and data.rstrip().endswith(b"DONE")
+            cascade = [r for r in data.splitlines() if r.startswith(b"C,")]
+            if mode in ("stand","offset","current","loss","stall"):
+                assert data.index(b"OFF ") < data.index(b"CASCADE ")
+                assert all(len(row.split(b","))==19 for row in cascade)
+                if mode=="stall":
+                    frames=[list(map(float,row.split(b",")[1:])) for row in cascade]
+                    assert frames[-1][13:15]==[0,0] and min(frames[-1][15:17])>=.25
+                    assert any(r[11:15]==[500,.5,.09,.09] for r in frames)
+                    assert any(r[0]>150000 and r[11]==0 and r[12]==1 and r[13]>.175 for r in frames)
+                else:
+                    assert len(cascade)==200
+            else:
+                assert not cascade
             if mode in ("stand", "hold"):
                 uart = Replay(data)
                 args = SimpleNamespace(mode=mode, image=tmp/"build"/"test.bin", port=None, mac=None)

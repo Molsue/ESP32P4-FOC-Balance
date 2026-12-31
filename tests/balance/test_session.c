@@ -31,6 +31,11 @@ static void vTaskDelayUntil(int *tick, int ms)
     now=(int64_t)*tick*1000;
     assert(now<20000000);
     if (enabled_at && strcmp(scenario,"align")) {
+        if (!strcmp(scenario,"stall")) {
+            rate=now-enabled_at<105000 ? 1.0f : 0;
+            pitch+=.005f*rate;
+            return;
+        }
         if (outputs==100) rate+=0.08f;
         rate+=0.005f*(10*pitch-120*drive);
         pitch+=0.005f*rate;
@@ -80,6 +85,8 @@ esp_err_t p4_wheel_read(p4_wheel_id_t i, p4_wheel_sample_t *w)
     *w=(p4_wheel_sample_t){.timestamp_us=now,.speed_valid=true};
     if (!strcmp(scenario,"current") && enabled_at && now-enabled_at>4000000)
         w->current_ma[0]=600;
+    if (!strcmp(scenario,"stall") && enabled_at && i==1 && now-enabled_at==150000)
+        w->current_ma[2]=-500;
     return ESP_OK;
 }
 esp_err_t p4_devices_read_imu_fresh(p4_imu_sample_t *s)
@@ -91,8 +98,12 @@ esp_err_t p4_devices_read_imu_fresh(p4_imu_sample_t *s)
 esp_err_t p4_wheel_set_dq(p4_wheel_id_t i,float angle,float d,float q)
 {
     (void)i; (void)angle; (void)d;
-    assert(gates(1) && fabsf(q)<=0.075f);
-    if (outputs==100 && strcmp(scenario,"align")) assert(q>0);
+    assert(gates(1) && fabsf(q)<=0.4f);
+    if (!strcmp(scenario,"stall") && now-enabled_at==150000) {
+        assert(frame_peak_ma==500 && fabsf(q-.09f)<.0001f);
+    }
+    if (!strcmp(scenario,"offset") && outputs==0) assert(q>0.02f);
+    if (outputs==100 && strcmp(scenario,"align") && strcmp(scenario,"offset")) assert(q>0);
     drive=q;
     ++outputs;
     return ESP_OK;
@@ -102,13 +113,21 @@ int main(int argc,char **argv)
 {
     assert(argc==2);
     scenario=argv[1];
+    if (!strcmp(scenario,"offset")) pitch=0.01f;
+    if (!strcmp(scenario,"outside")) pitch=0.04f;
     command=!strcmp(scenario,"align") ? "ALIGN\n" :
             !strcmp(scenario,"hold") ? "HOLD 0 0 0 1 0 1 0 0 0 0 0\n" :
             "STAND 0 0 0 1 0 1 0 0 0 0 0\n";
     app_main();
+    if (!strcmp(scenario,"outside")) {
+        assert(gates(0) && !enabled_at && !outputs);
+        return 0;
+    }
     assert(gates(0) && enabled_at);
     if (!strcmp(scenario,"align")) {
         assert(!reports && count==799 && now-enabled_at==4000000);
+    } else if (!strcmp(scenario,"stall")) {
+        assert(now-enabled_at>=250000 && now-enabled_at<300000 && peak[1]==500);
     } else if (!strcmp(scenario,"loss") || !strcmp(scenario,"current")) {
         assert(now-enabled_at>4000000 && now-enabled_at<=4210000);
     } else {

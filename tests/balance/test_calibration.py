@@ -39,6 +39,26 @@ class Calibration(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     balance.mounting(self.log(directory, "passive", samples))
 
+    def test_fixed_up(self):
+        with tempfile.TemporaryDirectory() as directory:
+            p = 0.025
+            samples = [[i*5000,100,4020,9.81*math.cos(p),0,9.81*math.sin(p),
+                        0,0,0,0,0,0,0,0,0] for i in range(501)]
+            def estimate(rows):
+                log = self.log(directory, "abort", rows)
+                log.write_text("LIVE ms=500 EN=1,1\n"+log.read_text())
+                return balance.fixed_up(log,(0,2.5),[0,1,0],[1,0,0])
+            up = estimate(samples)
+            self.assertAlmostEqual(math.atan2(up[2],up[0]),p)
+            self.assertAlmostEqual(balance.signed_pitch(up,[1,0,0],[0,1,0]),p)
+            self.assertAlmostEqual(balance.signed_pitch(up,[1,0,0],[0,-1,0]),-p)
+            self.assertAlmostEqual(balance.signed_pitch(up,up,[0,-1,0]),0)
+            with self.assertRaises(ValueError):
+                estimate(samples[:-5])
+            samples[-1][2] -= 20
+            with self.assertRaises(ValueError):
+                estimate(samples)
+
     def test_sweep(self):
         rows = []
         for i in range(800):

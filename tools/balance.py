@@ -4,7 +4,7 @@ import signal
 from pathlib import Path
 import time
 from types import SimpleNamespace
-from math import atan2, degrees, hypot, isfinite, radians, tau
+from math import atan2, cos, degrees, hypot, isfinite, radians, tau
 import cmath
 import re
 
@@ -76,7 +76,7 @@ def capture(args, command):
                     del buf[:end]
                     log.write(raw)
                     line = raw.decode("ascii","replace").strip()
-                    if line.startswith("D,"):
+                    if line.startswith(("D,", "C,")):
                         continue
                     print(line,flush=True)
                     log.flush()
@@ -165,6 +165,11 @@ def cross(a,b):
     return [a[i-2]*b[i-1]-a[i-1]*b[i-2] for i in range(3)]
 
 
+def signed_pitch(a, up, axis):
+    """Same projection and sign as tilt() in control.c, in radians."""
+    return atan2(dot(axis,cross(a,up)),dot(a,up)-dot(axis,a)*dot(axis,up))
+
+
 def mounting(path):
     data = rows(path, "passive")
     baseline = re.search(r"^STATIC id=(?:70|68) a=([^ ]+)", path.read_text(), re.M)
@@ -207,15 +212,50 @@ def mounting(path):
     for r in data[8:]:
         if hypot(*r[6:9])<0.12 and 9.3<hypot(*r[3:6])<10.3:
             a = unit(r[3:6])
-            tilts.append(atan2(dot(axis,cross(a,up)),dot(a,up)-dot(axis,a)*dot(axis,up)))
+            tilts.append(signed_pitch(a,up,axis))
     if len(tilts)<8 or sum(abs(p)>radians(3) for p in tilts)<5:
         raise ValueError("inclination could not be verified with gravity")
     print("Pitch axis",axis,"up",up,"measured range (deg)",degrees(min(tilts)),degrees(max(tilts)))
     return axis+up
 
 
-def stand_command(alignment, pose, *, hold=False):
+def fixed_up(path, window, axis, initial_up):
+    """Estimate a fixed reference from an explicitly chosen hands-free interval."""
+    start, end = window
+    if not (isfinite(start) and isfinite(end) and 0 <= start <= end-2):
+        raise ValueError("choose at least two seconds of independent balance")
+    text = path.read_text(encoding="ascii", errors="replace")
+    if not re.search(r"^LIVE .* EN=1,1", text, re.M):
+        raise ValueError("need a STAND trace")
+    trace = rows(path, r"\w+")
+    segment = [r for r in trace if start*1e6 <= r[0] <= end*1e6]
+    if (not segment or segment[-1][0]-segment[0][0] < (end-start)*1e6-12000 or
+            any(b[0]-a[0] > 12000 for a,b in zip(segment,segment[1:]))):
+        raise ValueError("incomplete upright interval")
+    for r in segment:
+        if (not 9.3 < hypot(*r[3:6]) < 10.3 or hypot(*r[6:9]) > 0.04 or
+                any(abs(diff(r[i]-segment[0][i])) > 0.015 for i in (1,2))):
+            raise ValueError("motion during upright interval")
+    gravity = [sum(r[i] for r in segment)/len(segment) for i in range(3,6)]
+    if not 9.3 < hypot(*gravity) < 10.3:
+        raise ValueError("inconsistent gravity during upright interval")
+    up = unit(gravity)
+    if dot(up,initial_up) < cos(radians(5)) or abs(dot(up,axis)) >= 0.15:
+        raise ValueError("upright reference disagrees with mounting")
+    offset = degrees(signed_pitch(up, initial_up, axis))
+    print("Fixed up", [round(x,7) for x in up], "samples", len(segment),
+          f"pitch_from_axis_deg={offset:+.4f}")
+    return up
+
+
+def stand_command(alignment, pose, *, hold=False, upright_log=None, upright_window=None):
     values = align(alignment)+mounting(pose)
+    if (upright_log is None) != (upright_window is None):
+        raise ValueError("supply both --upright-log and --upright-window")
+    if upright_log is not None:
+        values[5:8] = fixed_up(upright_log, upright_window, values[2:5], values[5:8])
+    else:
+        print("Using uncorrected AXIS reference (pitch_from_axis_deg=+0.0000)")
     match = re.search(r"^STATIC .* bias=([^ ]+)",pose.read_text(),re.M)
     if not match:
         raise ValueError("missing gyro calibration")
@@ -233,12 +273,16 @@ def main():
     ap.add_argument("--mode",choices=["check","align","axis","stand","hold"],default="check")
     ap.add_argument("--alignment",type=Path)
     ap.add_argument("--mounting",type=Path)
+    ap.add_argument("--upright-log",type=Path,help="same vehicle, earlier successful STAND")
+    ap.add_argument("--upright-window",type=float,nargs=2,metavar=("START_S","END_S"),
+                    help="verified hands-free stationary interval, seconds since takeover")
     args = ap.parse_args()
     command = args.mode.upper()
     if args.mode in ("stand","hold"):
         if not (args.alignment and args.mounting):
             ap.error("balance needs --alignment and --mounting logs")
-        command = stand_command(args.alignment,args.mounting,hold=args.mode=="hold")
+        command = stand_command(args.alignment,args.mounting,hold=args.mode=="hold",
+                                upright_log=args.upright_log,upright_window=args.upright_window)
     log = capture(args,command)
     if args.mode in ("stand","hold"):
         # capture has confirmed OFF with both EN low and received DONE.

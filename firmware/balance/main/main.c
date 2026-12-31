@@ -10,11 +10,13 @@
 #include "p4_devices.h"
 #include "p4_panel.h"
 #include "control.h"
+#include "cascade_config.h"
+#include "cascade_trace.h"
 
 enum { EN1=28, EN2=33, BUTTON=4, PERIOD_MS=5, ALIGN_US=4000000 };
 static const float tau = 6.28318530718f;
 static int64_t last_ping;
-static float peak[2];
+static float peak[2], frame_peak_ma;
 static int max_dt;
 static p4_sample_t frame;
 static TickType_t tick;
@@ -62,6 +64,7 @@ static const char *sample(int enabled, float *dt)
     vTaskDelayUntil(&tick,pdMS_TO_TICKS(PERIOD_MS));
     if (!link_ok()) return "abort";
     if (!gates(enabled)) return "gate";
+    frame_peak_ma=0;
     for (int i=0; i<2; ++i) {
         p4_wheel_sample_t *w=&frame.wheel[i];
         if (p4_wheel_read(i,w)!=ESP_OK) return i ? "M2" : "M1";
@@ -69,7 +72,8 @@ static const char *sample(int enabled, float *dt)
         for (int p=0; p<3; ++p) {
             float ma=fabsf(w->current_ma[p]);
             peak[i]=fmaxf(peak[i],ma);
-            if (!(ma < (enabled ? 600 : 100))) return "current";
+            if (!(ma < (enabled ? PHASE_STOP_MA : 100))) return "current";
+            frame_peak_ma=fmaxf(frame_peak_ma,ma);
         }
     }
     if (p4_devices_read_imu_fresh(&frame.imu)!=ESP_OK) return "imu_read";
@@ -135,10 +139,10 @@ static const char *stationary(float up[3])
 
 // Do not treat a hand-held chassis as a zero-rate reference. Use the previously
 // measured offsets and wait for a short interval close to the calibrated pose.
-static const char *wait_upright(mounting_t *m, float a[3])
+static const char *wait_upright(const mounting_t *m, float a[3])
 {
     int good=0, best=0;
-    float dt, speed[2]={0}, closest=180, origin[3]={0}, sum[3]={0};
+    float dt, speed[2]={0}, closest=180, origin[3]={0};
     begin_sampling();
     for (int n=0;n<1600;++n) {
         const char *err=sample(0,&dt);
@@ -158,22 +162,22 @@ static const char *wait_upright(mounting_t *m, float a[3])
         bool upright=distance<5.0f && fabsf(norm-9.81f)<0.55f &&
                      fabsf(dot(a,m->axis)/norm-dot(m->up,m->axis))<0.05f;
         bool slow=dot(g,g)<0.20f*0.20f && fabsf(speed[0])<0.75f && fabsf(speed[1])<0.75f;
-        if (!good) {
-            memcpy(origin,a,sizeof(origin));
-            memset(sum,0,sizeof(sum));
-        }
+        if (!good) memcpy(origin,a,sizeof(origin));
         float variation=0;
         for (int i=0;i<3;++i) {
             variation+=(a[i]-origin[i])*(a[i]-origin[i]);
-            sum[i]+=a[i];
         }
         good=upright && slow && variation<0.16f*0.16f ? good+1 : 0;
         if (good>best) best=good;
         if (good>=50 && dot(g,g)<0.10f*0.10f) {
-            // Local trim only for this attempt, within the measured upright cone.
-            float length=sqrtf(dot(sum,sum));
-            for (int i=0;i<3;++i) m->up[i]=sum[i]/length;
-            printf("TRIM delta_deg=%.2f up=%.4f,%.4f,%.4f\n",distance,m->up[0],m->up[1],m->up[2]);
+            // A steady hand is not a new mechanical zero. Keep waiting if
+            // the measured pitch is outside the narrower takeover window.
+            balance_t check;
+            if (!balance_init(&check,m,a)) {
+                good=0;
+                continue;
+            }
+            printf("V4 fixed_zero theta_deg=%.3f\n",check.theta*360/tau);
             return NULL;
         }
     }
@@ -220,8 +224,10 @@ static const char *powered(const mounting_t *m, const float up[3], bool hold)
         if (!m && us >= ALIGN_US) return "timer";
         float phase=0, d=0;
         if (m) {
+            b.phase_peak_ma=frame_peak_ma;
             err=balance_step(&b,dt,frame.imu.accel_m_s2,frame.imu.gyro_rad_s,
                              frame.wheel[0].speed_rad_s,frame.wheel[1].speed_rad_s);
+            if (!hold && (!err || !strcmp(err,"stall"))) capture_cascade(us,&b);
             if (err) {
                 if (!hold) record(us,&b,0);
                 return err;
@@ -319,6 +325,7 @@ void app_main(void)
             printf("OFF %s EN=%d,%d samples=%d peak_mA=%.1f,%.1f dt_max=%d\n",
                 reason,gpio_get_level(EN1),gpio_get_level(EN2),count,peak[0],peak[1],max_dt);
             light((p4_rgb_t){12,0,0});
+            if (gates(0)) dump_cascade();
             for (int i=0;i<count;++i) {
                 if (!(i%8)) vTaskDelay(1);  // Let IDLE0 run during the post-stop UART dump.
                 const record_t *r=&trace[(oldest+i)%TRACE_SIZE];
