@@ -1,0 +1,19 @@
+bench-results/balance/v4-assist6-20261229-170450-COM3
+program-20261229-170450.log
+Verified readback 284480 936949a478768cd460d692f916183e65b755cc1380a75b9ce41c59132e709e43 unchanged partition table
+boot.log
+OFFLINE READY EN=0,0
+V4 ASSIST6 fixed_zero
+
+SHA-256 of sources verified against build-manifest.txt
+fa43b0dbce4fe764c5673c13da4b9bd3ec6eba2b44cdbface3a5e38ab458a027  firmware/balance-offline/main/main.c
+73d60f659b17cb8bffc6f4eef532b568804279fbb768d6016d6ffc04e1b7c90f  firmware/balance/main/control.c
+c749960b5893fefa9fa13d05199eb391afdfed50ee3b6e55d0e4fa6add7212fb  firmware/balance/main/control.h
+11a10044fdbc807fe8757f98f2f0e6da1c1ba830b2ccb775bfd40a7f4b3b3092  firmware/balance/main/cascade_config.h
+b87fb71562b2c3146c03129bf1adffe771ee635664b4589f7983f11cb1f8379f  firmware/balance/main/cascade_trace.h
+
+Supplementary source from current workspace (not in manifest)
+2a21dbd03d1105afe2814ab40c93b9ab1a7d076d22948c0fc0909f45483fc5d9  firmware/components/p4_devices/wheel_math.c
+
+Original MATLAB routine copied unchanged
+9a49246e54cfd84493a2adc7c95d534fe2e5423d0ed2c5aff64cbe045ab27dba  hw09/source/p4_identify.m

@@ -1,0 +1,44 @@
+Archive bench-results\balance\hw9-20261229-183748-COM3 HW9.1 03f1a1f041b11697321a6df8478f9a4de42a7f38527ad14af6505738ea3452b2
+Connecting...
+Detecting chip type... ESP32-P4
+Matched vehicle ESP32-P4 (revision v3.2)
+Using the new stub flasher.
+Uploading stub...
+Running stub...
+Stub running...
+Changing baud rate to 460800
+Changed.
+Existing factory 0x10000 size 0x600000 and coredump 0x610000 verified. Preserving table.
+Verified backup 299008 cb30cee22d1670a896d270c6c19e54fe1a51b001996e9d2475b5e9985a442f45
+Previous ASSIST6 verified. Application only at 0x10000.
+Flash will be erased from 0x00010000 to 0x00058fff...
+Compressed 298624 bytes to 154284...
+Writing at 0x00010000... (10 %)
+Writing at 0x0001b5dd... (20 %)
+Writing at 0x00022230... (30 %)
+Writing at 0x000291dc... (40 %)
+Writing at 0x00030e57... (50 %)
+Writing at 0x0003868f... (60 %)
+Writing at 0x00040056... (70 %)
+Writing at 0x0004709e... (80 %)
+Writing at 0x0004deee... (90 %)
+Writing at 0x000553c3... (100 %)
+Wrote 298624 bytes (154284 compressed) at 0x00010000 in 3.5 seconds (effective 682.9 kbit/s)...
+Hash of data verified.
+
+Leaving...
+Readback verified 298624 03f1a1f041b11697321a6df8478f9a4de42a7f38527ad14af6505738ea3452b2 partition table unchanged
+Hard resetting via RTS pin...
+ESP-ROM:esp32p4-eco7-20260109
+Build:Jan  9 2026
+rst:0x1 (POWERON),boot:0xf (SPI_FAST_FLASH_BOOT)
+SPI mode:DIO, clock div:1
+load:0x4ffb60d0,len:0x5cc
+load:0x4ffac2c0,len:0xe48
+load:0x4ffaefc0,len:0x2da4
+entry 0x4ffac2c0
+HW9 READY EN=0,0
+V4 ASSIST6 fixed_zero HW9.1 pulse_mrad_s=0 width_ms=100 gap_ms=300
+HW9 SELECT 0 base hz=0.00 amplitude=0.000000 m/s available EN=0,0
+
+PASS HW9.1 profile 0, EN=0,0. No arming or drive commands sent.

@@ -1,0 +1,16 @@
+ESP-ROM:esp32p4-eco7-20260109
+Build:Jan  9 2026
+rst:0x1 (POWERON),boot:0xf (SPI_FAST_FLASH_BOOT)
+SPI mode:DIO, clock div:1
+load:0x4ffb60d0,len:0x5cc
+load:0x4ffac2c0,len:0xe48
+load:0x4ffaefc0,len:0x2da4
+entry 0x4ffac2c0
+HW9 READY EN=0,0
+V4 ASSIST6 fixed_zero HW9.2 pulse_mrad_s=0 width_ms=100 gap_ms=300
+HW9 SELECT 0 base hz=0.00 amplitude=0.000000 m/s available EN=0,0
+V4 fixed_zero theta_deg=0.075 pitch_deg=-0.075
+HW9 RECHECK slow=1 pose=1 delta_rad=0.027216 w=-0.1705,0.1704 gyro=0.0484
+HW9 SELECT 0 base hz=0.00 amplitude=0.000000 m/s available EN=0,0
+RETRY start_pose EN=0,0
+HW9 SELECT 0 base hz=0.00 amplitude=0.000000 m/s available EN=0,0

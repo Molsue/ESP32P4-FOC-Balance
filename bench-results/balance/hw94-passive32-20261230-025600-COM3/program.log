@@ -1,0 +1,49 @@
+Archive bench-results\balance\hw94-passive32-20261230-025600-COM3 passive32 d295f19920047f3cc402ab38aff8b6b289ddfdb6f90ec1c3d895cdc30f15e939
+Connecting....
+Detecting chip type... ESP32-P4
+Matched vehicle ESP32-P4 (revision v3.2)
+Using the new stub flasher.
+Uploading stub...
+Running stub...
+Stub running...
+Changing baud rate to 460800
+Changed.
+Detected physical flash: 32MB
+Verified backup partition-table-before.bin 0x8000 4096 0ab33e4de4541d1fdc542c787d06b295a087281be977b98791dc2ba3d003d580
+Verified backup previous-app-sectors.bin 0x10000 307200 2fac37c772f723f0a740388264bad8503e3d8d0ed9f69c03e95c9eeb880250d0
+App verified HW9.4 center
+HW9 data checksum before 7a559b0210c39ff6cc640e3e90f6bc90
+Flash will be erased from 0x00010000 to 0x00052fff...
+Compressed 273280 bytes to 142393...
+Writing at 0x00010000... (11 %)
+Writing at 0x0001b7dc... (22 %)
+Writing at 0x00021ff2... (33 %)
+Writing at 0x00028f9b... (44 %)
+Writing at 0x00031466... (55 %)
+Writing at 0x00038078... (66 %)
+Writing at 0x0003eab9... (77 %)
+Writing at 0x00045e4d... (88 %)
+Writing at 0x0004d056... (100 %)
+Wrote 273280 bytes (142393 compressed) at 0x00010000 in 3.3 seconds (effective 671.2 kbit/s)...
+Hash of data verified.
+
+Leaving...
+passive32 readback verified 273280 d295f19920047f3cc402ab38aff8b6b289ddfdb6f90ec1c3d895cdc30f15e939
+Verified table, unchanged 5 entries b3ddc703025dbb110ec96733ea0f91d78e769851127846498de414a011e5619e
+Verified storage unchanged
+Hard resetting via RTS pin...
+ESP-ROM:esp32p4-eco7-20260109
+Build:Jan  9 2026
+rst:0x1 (POWERON),boot:0xf (SPI_FAST_FLASH_BOOT)
+SPI mode:DIO, clock div:1
+load:0x4ffb60d0,len:0x5cc
+load:0x4ffac2c0,len:0xe48
+load:0x4ffaefc0,len:0x2da4
+entry 0x4ffac2c0
+HW9 PASSIVE_ONLY R_mm=32.00 fixed_zero EN=0,0
+P0,t_us,theta_deg,theta_acc_deg,pitch_rate_rad_s,norm_m_s2,left_count,right_count,left_rad_s,right_rad_s,wheel_mm,comp_mm,en1,en2
+P0,0,-54.29903,-54.29903,0.007069,9
+frames 126 dt range us 24970.0 25003.0
+Last full frame P0,3124969,-54.43578,-54.10626,0.006525,9.81716,0,0,-0.000000,0.000000,0.00000,0.07637,0,0
+Mean theta deg -54.4235, norm 9.8514, speed peaks 0.00000 0.06136
+PASS 32mm passive diagnostic, EN=0,0 throughout. No arm or drive commands sent.

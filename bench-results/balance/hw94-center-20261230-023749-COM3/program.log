@@ -1,0 +1,61 @@
+Archive bench-results\balance\hw94-center-20261230-023749-COM3 HW9.4 c0d0a6475778530ec847234777d97ecc92820c5c81c3e0131dfdc2a916f220a1
+Connecting...
+Detecting chip type... ESP32-P4
+Matched vehicle ESP32-P4 (revision v3.2)
+Using the new stub flasher.
+Uploading stub...
+Running stub...
+Stub running...
+Changing baud rate to 460800
+Changed.
+Detected physical flash: 32MB
+Verified backup partition-table-before.bin 0x8000 4096 0ab33e4de4541d1fdc542c787d06b295a087281be977b98791dc2ba3d003d580
+Verified backup previous-app-sectors.bin 0x10000 307200 5bb49dafb00d5c6e2b760e5a44246032a9c054d2144a25b47e2a0da0ecfa66cf
+App verified HW9.4 original
+HW9 data checksum before 84c86fe0853846c9ebfe0a2599e5e8cb
+Flash will be erased from 0x00010000 to 0x0005afff...
+Compressed 306368 bytes to 159369...
+Writing at 0x00010000... (10 %)
+Writing at 0x0001b729... (20 %)
+Writing at 0x00022392... (30 %)
+Writing at 0x000292e9... (40 %)
+Writing at 0x00030217... (50 %)
+Writing at 0x0003851d... (60 %)
+Writing at 0x00040004... (70 %)
+Writing at 0x00046b0e... (80 %)
+Writing at 0x0004dc5c... (90 %)
+Writing at 0x00054e59... (100 %)
+Wrote 306368 bytes (159369 compressed) at 0x00010000 in 3.6 seconds (effective 674.5 kbit/s)...
+Hash of data verified.
+
+Leaving...
+HW9.4 readback verified 306368 c0d0a6475778530ec847234777d97ecc92820c5c81c3e0131dfdc2a916f220a1
+Verified table, unchanged 5 entries b3ddc703025dbb110ec96733ea0f91d78e769851127846498de414a011e5619e
+Verified storage unchanged
+Hard resetting via RTS pin...
+ESP-ROM:esp32p4-eco7-20260109
+Build:Jan  9 2026
+rst:0x1 (POWERON),boot:0xf (SPI_FAST_FLASH_BOOT)
+SPI mode:DIO, clock div:1
+load:0x4ffb60d0,len:0x5cc
+load:0x4ffac2c0,len:0xe48
+load:0x4ffaefc0,len:0x2da4
+entry 0x4ffac2c0
+HW9 FLASH physical=33554432 next=7 slots=21
+HW9 READY EN=0,0
+V4 ASSIST6 fixed_zero HW9.4 pulse_mrad_s=0 width_ms=100 gap_ms=300
+HW9 SELECT 6 stroke hz=0.50 amplitude=0.007854 m/s available EN=0,0
+
+PASS HW9.4 profile 6, EN=0,0. No arming or drive commands sent.
+H9LISTBEGIN,1
+H9ITEM,1,64b2e581,sine,1.00,2101,abort,-,c1ccc8dc9
+H9ITEM,2,1b0ed928,sine,1.00,2101,abort,-,c1ccc8dc9
+H9ITEM,3,22f5f37b,sine,1.00,2101,abort,-,c1ccc8dc9
+H9ITEM,4,38c753b7,sine,1.50,1701,abort,-,c1ccc8dc9
+H9ITEM,5,919d888b,sine,1.50,1702,abort,-,c1ccc8dc9
+H9ITEM,6,f569dc4c,sine,1.50,1702,abort,-,c1ccc8dc9
+H9LISTEND,6
+
+PASS read-only catalogue. Restoring disabled standby.
+Hard resetting via RTS pin...
+PASS final standby mode 6 EN=0,0.

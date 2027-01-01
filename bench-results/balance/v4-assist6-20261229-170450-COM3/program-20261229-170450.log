@@ -1,0 +1,42 @@
+Local archive bench-results\balance\v4-assist6-20261229-170450-COM3 sha256 936949a478768cd460d692f916183e65b755cc1380a75b9ce41c59132e709e43
+Connecting....
+Detecting chip type... ESP32-P4
+Matched vehicle ESP32-P4 (revision v3.2)
+Using the new stub flasher.
+Uploading stub...
+Running stub...
+Stub running...
+Changing baud rate to 460800
+Changed.
+Backup verified 286720 e52e87b91b57cfb149750598d69d6dd7c2f00709260fdc7634d6b81569cd0901
+Previous version verified. Application only at 0x10000
+Flash will be erased from 0x00010000 to 0x00055fff...
+Compressed 284480 bytes to 149581...
+Writing at 0x00010000... (10 %)
+Writing at 0x0001b665... (20 %)
+Writing at 0x000220a6... (30 %)
+Writing at 0x00028f7a... (40 %)
+Writing at 0x00031237... (50 %)
+Writing at 0x000384cf... (60 %)
+Writing at 0x0003e21d... (70 %)
+Writing at 0x000458c7... (80 %)
+Writing at 0x0004c852... (90 %)
+Writing at 0x00054314... (100 %)
+Wrote 284480 bytes (149581 compressed) at 0x00010000 in 3.4 seconds (effective 665.6 kbit/s)...
+Hash of data verified.
+
+Leaving...
+Verified readback 284480 936949a478768cd460d692f916183e65b755cc1380a75b9ce41c59132e709e43 unchanged partition table
+Hard resetting via RTS pin...
+ESP-ROM:esp32p4-eco7-20260109
+Build:Jan  9 2026
+rst:0x1 (POWERON),boot:0xf (SPI_FAST_FLASH_BOOT)
+SPI mode:DIO, clock div:1
+load:0x4ffb60d0,len:0x5cc
+load:0x4ffac2c0,len:0xe48
+load:0x4ffaefc0,len:0x2da4
+entry 0x4ffac2c0
+OFFLINE READY EN=0,0
+V4 ASSIST6 fixed_zero
+
+Ready, both enables low. No arm request.

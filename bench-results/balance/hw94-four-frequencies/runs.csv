@@ -1,0 +1,14 @@
+kind,file,freq_Hz,start_s,end_s
+sine,sine_500mHz_01.csv,0.5,6.0,14.0
+sine,sine_500mHz_02.csv,0.5,6.0,14.0
+sine,sine_500mHz_03.csv,0.5,6.0,14.0
+sine,sine_500mHz_04.csv,0.5,6.0,14.0
+sine,sine_750mHz_01.csv,0.75,4.666666666666666,10.0
+sine,sine_750mHz_02.csv,0.75,4.666666666666666,10.0
+sine,sine_750mHz_03.csv,0.75,4.666666666666666,10.0
+sine,sine_1000mHz_01.csv,1.0,4.0,8.0
+sine,sine_1000mHz_02.csv,1.0,4.0,8.0
+sine,sine_1000mHz_03.csv,1.0,4.0,8.0
+sine,sine_1500mHz_01.csv,1.5,3.333333333333333,6.0
+sine,sine_1500mHz_02.csv,1.5,3.333333333333333,6.0
+sine,sine_1500mHz_03.csv,1.5,3.333333333333333,6.0

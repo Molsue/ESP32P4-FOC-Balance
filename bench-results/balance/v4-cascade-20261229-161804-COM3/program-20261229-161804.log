@@ -1,0 +1,44 @@
+Private log directory bench-results\balance\v4-cascade-20261229-161804-COM3
+Image 1fcda0ae18cab201b710e9894edb396f18b15b66424da8bf7c15b34f237e9b21
+Connecting....
+Detecting chip type... ESP32-P4
+MAC matched ESP32-P4 (revision v3.2)
+Using the new stub flasher.
+Uploading stub...
+Running stub...
+Stub running...
+Changing baud rate to 460800
+Changed.
+flash ID 0x1940c8
+Verified onboard p4_offline backup 281776 a59d349ae41007a65179b3253bd3c541dc4f24ca912eefb4cbbda48bb86f32ca
+Old offline image matched. Full affected sectors backed up 286720 2c9b6c5d66305a21b441b21eb028fced1d3a455cfca1ec6e58e0f09b1cf65c1f
+Factory 0x10000 6 MiB. Writing application only.
+Flash will be erased from 0x00010000 to 0x00055fff...
+Compressed 283184 bytes to 148766...
+Writing at 0x00010000... (10 %)
+Writing at 0x0001b650... (20 %)
+Writing at 0x00022066... (30 %)
+Writing at 0x00028e64... (40 %)
+Writing at 0x0003133f... (50 %)
+Writing at 0x000383f6... (60 %)
+Writing at 0x0003e325... (70 %)
+Writing at 0x0004584e... (80 %)
+Writing at 0x0004c8f3... (90 %)
+Writing at 0x00054555... (100 %)
+Wrote 283184 bytes (148766 compressed) at 0x00010000 in 3.4 seconds (effective 661.9 kbit/s)...
+Hash of data verified.
+
+Leaving...
+Readback verified 283184 1fcda0ae18cab201b710e9894edb396f18b15b66424da8bf7c15b34f237e9b21 partition unchanged
+Hard resetting via RTS pin...
+ESP-ROM:esp32p4-eco7-20260109
+Build:Jan  9 2026
+rst:0x1 (POWERON),boot:0xf (SPI_FAST_FLASH_BOOT)
+SPI mode:DIO, clock div:1
+load:0x4ffb60d0,len:0x5cc
+load:0x4ffac2c0,len:0xe48
+load:0x4ffaefc0,len:0x2da4
+entry 0x4ffac2c0
+OFFLINE READY EN=0,0
+
+Offline startup confirmed. No arm command sent.

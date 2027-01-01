@@ -1,0 +1,16 @@
+MATLAB 25.2.0.2998904 (R2025b)
+Open DC 16.637765685 rad/s/V
+DC=1.00000000 bandwidth=Inf rad/s rho=0.995205323
+DC=1.00000000 bandwidth=172.916963 rad/s rho=0.995205323
+Motor from SLX [6.96287e7] / [1 7273.458 4.184979e6]
+Input 0, radius 0.032, supply 8.2 V
+CascadePIDControl_2208/PI_controller2 P/I/D: 22.687170491611 162.905773453194 0.898830734967
+CascadePIDControl_2208/PI_controller3 P/I/D: -0.095669315124 -0.037895485185 -1e-05
+SLX baseline 3.00000 s, 30001 time samples, peak absolute state 0
+     4     6
+
+     6     6
+
+     6     6
+
+Classroom body, current firmware gains, nominal wheels, illustrative only: rho 9.84353572

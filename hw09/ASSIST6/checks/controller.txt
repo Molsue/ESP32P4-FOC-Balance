@@ -1,0 +1,5 @@
+MATLAB 25.2.0.2998904 (R2025b) | V4 ASSIST6 | controller coefficients only
+Ts=0.005 s, Rf=0.03275 m
+Max mismatch Cv A Cw F L: 3.608e-16 8.527e-14 5.638e-18 2.776e-16 2.776e-16
+PASS: firmware recurrence vs discrete transfer functions, 101 samples.
+No hardware inference. R_eff, wheel and body fits remain unknown.

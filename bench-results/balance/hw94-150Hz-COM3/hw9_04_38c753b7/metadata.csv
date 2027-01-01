@@ -1,0 +1,2 @@
+kind,freq_Hz,amplitude,width_ms,gap_ms,status,stop
+sine,1.50,0.005000,100,300,complete,abort

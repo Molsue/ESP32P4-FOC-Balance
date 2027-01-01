@@ -1,0 +1,4 @@
+file,sha256_raw,source,amplitude,width_ms,gap_ms
+sine_500mHz_01.csv,4f2abc43f4dbe8300f31947febfe0ebedcb4dca9ec79e15e9553135e4fb62656,hw9_08_2cc3d961/raw.log,0.005000,100,300
+sine_500mHz_02.csv,6c4aab2b4c6d0823952bab7de29f18a5a3b7dd6762bb013710d77daa0976ecf3,hw9_09_a37428ef/raw.log,0.005000,100,300
+sine_500mHz_03.csv,9650b62a6e470697ebeb436a9edd1f4b88fc2d594494fa8ca3d3bf8ab184f70b,hw9_10_095123e0/raw.log,0.005000,100,300

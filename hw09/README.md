@@ -1,6 +1,10 @@
 # 第七组 · 作业 9 车身模型辨识
 
-本包只做离线处理。使用 MATLAB R2025b、Control System Toolbox 和 Simulink。未采集实验数据。source 中包含 MATLAB 源文件和 Simulink 模型。公开版仅同步代码和数据模板，以下说明中的报告、实测数据及构建存档由本地保管。make_report.py 需要另备 source/template.docx，draw_assist6.py 需要原车的构建和烧录存档。采集固件见[HW9](../firmware/balance-hw9/README.md)。
+本目录包含 MATLAB R2025b 离线分析脚本、Simulink 模型、[作业模板](source/template.docx)和[实验前稿](output/)。复跑需要 Control System Toolbox 和 Simulink。报告和自检结果生成于实车采集前，后续测量见 [HW9.4 四频点实测记录](../bench-results/balance/hw94-four-frequencies/读取说明.md)。
+
+[实验固件](../firmware/balance-hw9/README.md) · [ASSIST6 控制框图](ASSIST6/figures/3-1_ASSIST6.png) · [正弦入口图](ASSIST6/figures/1_sine_port.png) · [四频点数据包](HW9.4-four-frequencies-CN.zip)
+
+公开版保留了绘图结果。重新运行 draw_assist6.py 需要原车的构建和烧录存档。
 
 ## 先看结果
 

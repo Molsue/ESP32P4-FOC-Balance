@@ -1,0 +1,7 @@
+    k    d1    d0     tau_s      rho      rel_body_error    rel_wheel_error
+    _    __    ___    _____    _______    ______________    _______________
+
+    8    4     -50    0.03     0.99959      5.3226e-16        1.6856e-11   
+
+Four-run mean RMSE: v 3.1965e-15 m/s, theta 7.45595e-16 rad
+PASS: synthetic fixtures only. No vehicle measurements. Temporary files discarded.

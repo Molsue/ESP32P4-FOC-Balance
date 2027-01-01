@@ -1,0 +1,57 @@
+Archive bench-results\balance\hw94-cleared-01-16-20261229-220553-COM3 HW9.4 8962899a4c7afa523affaa4d5b6bb47f4516643acca4de73043c27ace82d17d6
+Connecting...
+Detecting chip type... ESP32-P4
+Matched vehicle ESP32-P4 (revision v3.2)
+Using the new stub flasher.
+Uploading stub...
+Running stub...
+Stub running...
+Changing baud rate to 460800
+Changed.
+Detected physical flash: 32MB
+Verified backup partition-table-before.bin 0x8000 4096 0ab33e4de4541d1fdc542c787d06b295a087281be977b98791dc2ba3d003d580
+Read 1048576 of 3145728
+Read 2097152 of 3145728
+Read 3145728 of 3145728
+Verified backup hw9log-slots-01-16.bin 0x620000 3145728 bd3cf7ec6e019b1410af445a1020891d7fa38e1b77b9d7bfa1ce7585775c8e31
+Matched slot 1 8bc75bc3 samples 0
+Matched slot 2 10b245cc samples 0
+Matched slot 3 8e4bd5e6 samples 0
+Matched slot 4 43106031 samples 0
+Matched slot 5 dd94635b samples 0
+Matched slot 6 ea1bac3f samples 0
+Matched slot 7 7a2cd162 samples 0
+Matched slot 8 2cc3d961 samples 3301
+Matched slot 9 a37428ef samples 3302
+Matched slot 10 095123e0 samples 3302
+Matched slot 11 627a8df1 samples 3302
+Matched slot 12 ccee94e4 samples 49
+Matched slot 13 cedc5aa6 samples 49
+Matched slot 14 c706495e samples 2502
+Matched slot 15 cc230bfb samples 2501
+Matched slot 16 0f907773 samples 2502
+Erasing only HW9 slots 1-16, [0x620000,0x920000)
+Erasing region (may be slow depending on size)...
+Erase completed successfully in 2.8 seconds.
+Verified erased region, other slots, boot/NVS, app and coredump unchanged
+Hard resetting via RTS pin...
+ESP-ROM:esp32p4-eco7-20260109
+Build:Jan  9 2026
+rst:0x1 (POWERON),boot:0xf (SPI_FAST_FLASH_BOOT)
+SPI mode:DIO, clock div:1
+load:0x4ffb60d0,len:0x5cc
+load:0x4ffac2c0,len:0xe48
+load:0x4ffaefc0,len:0x2da4
+entry 0x4ffac2c0
+HW9 FLASH physical=33554432 next=1 slots=21
+HW9 READY EN=0,0
+V4 ASSIST6 fixed_zero HW9.4 pulse_mrad_s=0 width_ms=100 gap_ms=300
+HW9 SELECT 1 sine hz=0.50 amplitude=0.005000 m/s available EN=0,0
+
+PASS HW9.4 profile 1, EN=0,0. No arming or drive commands sent.
+H9LISTBEGIN,1
+H9LISTEND,0
+
+PASS read-only catalogue. Restoring disabled standby.
+Hard resetting via RTS pin...
+PASS final standby mode 1 EN=0,0.

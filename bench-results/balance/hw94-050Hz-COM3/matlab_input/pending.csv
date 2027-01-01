@@ -1,0 +1,4 @@
+kind,file,freq_Hz,start_s,end_s
+sine,sine_500mHz_01.csv,0.5,6.0,14.0
+sine,sine_500mHz_02.csv,0.5,6.0,14.0
+sine,sine_500mHz_03.csv,0.5,6.0,14.0
